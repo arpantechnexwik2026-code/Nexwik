@@ -1,4 +1,8 @@
-export function WelcomeHeader() {
+type WelcomeHeaderProps = {
+  applicationId?: string
+}
+
+export function WelcomeHeader({ applicationId }: WelcomeHeaderProps) {
   return (
     <header className="flex items-center justify-between gap-4 rounded-2xl bg-card px-6 py-5 shadow-sm">
       <div className="flex flex-col gap-1">
@@ -7,7 +11,9 @@ export function WelcomeHeader() {
           Here&apos;s what&apos;s happening with your business today.
         </p>
       </div>
-      <p className="shrink-0 text-lg font-semibold text-brand">Customer</p>
+      <p className="shrink-0 text-lg font-semibold text-brand">
+        {applicationId ? `Customer (${applicationId})` : 'Customer'}
+      </p>
     </header>
   )
 }

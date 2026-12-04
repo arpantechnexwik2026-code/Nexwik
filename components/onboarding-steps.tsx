@@ -1,3 +1,4 @@
+import { Check } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 const ONBOARDING_STEPS = [
@@ -36,6 +37,7 @@ export function OnboardingSteps({ currentStep }: OnboardingStepsProps) {
         {ONBOARDING_STEPS.map((label, index) => {
           const stepNumber = index + 1
           const isCurrent = stepNumber === currentStep
+          const isCompleted = stepNumber < currentStep
           const hasLineToNext = index > 0 && index < ONBOARDING_STEPS.length - 1
 
           return (
@@ -47,23 +49,29 @@ export function OnboardingSteps({ currentStep }: OnboardingStepsProps) {
               {hasLineToNext && (
                 <span
                   aria-hidden="true"
-                  className="absolute top-13 left-5 hidden h-6 w-0.5 -translate-x-1/2 bg-border lg:block"
+                  className={cn(
+                    'absolute top-13 left-5 hidden h-6 w-0.5 -translate-x-1/2 lg:block',
+                    isCompleted ? 'bg-brand' : 'bg-border',
+                  )}
                 />
               )}
               <span
                 className={cn(
                   'relative flex size-10 shrink-0 items-center justify-center rounded-full border-2 text-sm font-semibold transition-colors',
-                  isCurrent
-                    ? 'border-brand bg-brand text-white shadow-md'
+                  isCurrent || isCompleted
+                    ? 'border-brand bg-brand text-white'
                     : 'border-border bg-card text-muted-foreground',
+                  isCurrent && 'shadow-md',
                 )}
               >
-                {stepNumber}
+                {isCompleted ? <Check className="size-5" strokeWidth={2.5} aria-hidden="true" /> : stepNumber}
               </span>
               <span
                 className={cn(
                   'text-xs leading-snug font-medium transition-colors lg:text-base',
-                  isCurrent ? 'font-semibold text-brand' : 'text-muted-foreground',
+                  isCurrent && 'font-semibold text-brand',
+                  isCompleted && 'text-foreground',
+                  !isCurrent && !isCompleted && 'text-muted-foreground',
                 )}
               >
                 {label}
