@@ -41,6 +41,7 @@ export function LandingHero() {
             width={1376}
             height={768}
             priority
+            sizes="(min-width: 896px) 896px, 100vw"
             className="mx-auto w-full max-w-4xl"
           />
         </div>
