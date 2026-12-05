@@ -8,7 +8,9 @@ const columns = [
     links: [
       { label: 'Features', href: '#features' },
       { label: 'Onboarding', href: '#onboarding' },
-      { label: 'Developers', href: '#developers' },
+      { label: 'How it works', href: '#how-it-works' },
+      { label: 'Use cases', href: '#use-cases' },
+      { label: 'Security', href: '#security' },
       { label: 'FAQ', href: '#faq' },
     ],
   },
