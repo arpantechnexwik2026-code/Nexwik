@@ -12,9 +12,6 @@ const ONBOARDING_STEPS = [
   'Document For KYC Verification',
 ]
 
-// Matches the `lg:h-16` height of each step row.
-const STEP_HEIGHT_PX = 64
-
 type OnboardingStepsProps = {
   currentStep: number
 }
@@ -23,21 +20,6 @@ export function OnboardingSteps({ currentStep }: OnboardingStepsProps) {
   return (
     <nav aria-label="Application progress" className="min-w-0">
       <ol className="relative flex gap-4 overflow-x-auto pb-2 lg:flex-col lg:gap-0 lg:overflow-visible lg:pb-0">
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 56 100"
-          fill="none"
-          style={{ top: `${(currentStep - 1) * STEP_HEIGHT_PX - 24}px` }}
-          className="pointer-events-none absolute left-0 hidden h-25 w-14 overflow-visible lg:block"
-        >
-          <path
-            pathLength={1}
-            d="M20 0C20 22 46 28 46 56C46 80 20 78 20 100"
-            className="animate-connector-draw stroke-brand"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-          />
-        </svg>
         {ONBOARDING_STEPS.map((label, index) => {
           const stepNumber = index + 1
           const isCurrent = stepNumber === currentStep
@@ -51,6 +33,23 @@ export function OnboardingSteps({ currentStep }: OnboardingStepsProps) {
               aria-current={isCurrent ? 'step' : undefined}
               className="relative flex w-24 shrink-0 flex-col items-center gap-2 text-center lg:h-16 lg:w-auto lg:flex-row lg:gap-4 lg:text-left"
             >
+              {isCurrent && (
+                <svg
+                  key={currentStep}
+                  aria-hidden="true"
+                  viewBox="0 0 56 100"
+                  fill="none"
+                  className="pointer-events-none absolute -top-6 left-0 hidden h-25 w-14 overflow-visible lg:block"
+                >
+                  <path
+                    pathLength={1}
+                    d="M20 0C20 22 46 28 46 56C46 80 20 78 20 100"
+                    className="animate-connector-draw stroke-brand"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              )}
               {hasLineToNext && (
                 <span
                   aria-hidden="true"
