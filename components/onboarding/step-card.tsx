@@ -2,6 +2,7 @@
 
 import { useId, type ReactNode } from 'react'
 import { FormMessage } from '@/components/form-message'
+import { PendingFormOverlay } from '@/components/loading-overlay'
 import { Button } from '@/components/ui/button'
 import type { ApplicationFormState } from '@/lib/application-state'
 
@@ -36,6 +37,7 @@ export function StepCard({
 
   return (
     <form action={action} className="flex flex-col gap-6">
+      <PendingFormOverlay />
       <input type="hidden" name="applicationId" value={applicationId} />
 
       <section

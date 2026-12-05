@@ -5,7 +5,7 @@ const TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/
 
 export async function GET(request: NextRequest) {
   const token = request.nextUrl.searchParams.get('token') ?? ''
-  const invalidLinkUrl = new URL('/?verification=invalid', request.url)
+  const invalidLinkUrl = new URL('/signup?verification=invalid', request.url)
 
   if (!TOKEN_PATTERN.test(token)) {
     return NextResponse.redirect(invalidLinkUrl)

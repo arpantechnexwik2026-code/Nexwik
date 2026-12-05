@@ -7,6 +7,11 @@
 @theme inline {
   --font-sans: var(--font-inter);
   --color-brand: var(--brand);
+  --color-hero: var(--hero);
+  --color-hero-foreground: var(--hero-foreground);
+  --color-hero-accent: var(--hero-accent);
+  --color-hero-cta: var(--hero-cta);
+  --color-hero-glass: var(--hero-glass);
   --color-accent-teal: var(--accent-teal);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -84,6 +89,99 @@
   --sidebar-accent-foreground: #1c2633;
   --sidebar-border: color-mix(in oklab, #1c2633 14%, #ffffff);
   --sidebar-ring: #3d9a72;
+  --hero: #0e1410;
+  --hero-foreground: #ffffff;
+  --hero-accent: #7cc68a;
+  --hero-cta: #23472c;
+  --hero-glass: #8a908a;
+  --hero-end: #f2f4f2;
+}
+
+.hero-gradient {
+  background: linear-gradient(
+    180deg,
+    var(--hero) 0%,
+    color-mix(in oklab, var(--hero) 88%, var(--hero-accent)) 22%,
+    color-mix(in oklab, var(--hero-glass) 85%, var(--hero)) 42%,
+    var(--hero-end) 64%
+  );
+}
+
+@keyframes header-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.animate-header-drop {
+  animation: header-drop 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes laptop-rise {
+  from {
+    opacity: 0;
+    transform: translateY(80px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.animate-laptop-rise {
+  animation: laptop-rise 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.animate-card-in {
+  animation: card-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-12px);
+  }
+}
+
+.animate-float {
+  animation: float 5s ease-in-out infinite;
+}
+
+@keyframes progress-fill {
+  from {
+    width: 0%;
+  }
+  to {
+    width: 92%;
+  }
+}
+
+.animate-progress-fill {
+  width: 92%;
+  animation: progress-fill 1.6s cubic-bezier(0.65, 0, 0.35, 1) 1.6s both;
+}
+
+.signup-dialog[open] {
+  animation: fade-up 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes fade-up {
@@ -115,9 +213,110 @@
   animation: draw-connector 1.4s cubic-bezier(0.65, 0, 0.35, 1) 0.3s both;
 }
 
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.3s,
+    box-shadow 0.3s,
+    background-color 0.3s;
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+.reveal.is-visible:hover {
+  transition-delay: 0ms !important;
+}
+
+.flow-line {
+  transform: scaleX(0);
+  transition: transform 1.4s cubic-bezier(0.65, 0, 0.35, 1) 0.2s;
+}
+
+.reveal.is-visible .flow-line {
+  transform: scaleX(1);
+}
+
+.flow-step {
+  opacity: 0;
+  transform: translateY(20px);
+  transition:
+    opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal.is-visible .flow-step {
+  opacity: 1;
+  transform: none;
+}
+
+@keyframes timeline-grow {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+.animate-timeline-grow {
+  animation: timeline-grow linear both;
+  animation-timeline: view();
+  animation-range: entry 10% cover 60%;
+}
+
+@keyframes cta-glow {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.cta-glow {
+  background-image: linear-gradient(
+    120deg,
+    var(--hero) 0%,
+    color-mix(in oklab, var(--hero-cta) 80%, var(--hero)) 50%,
+    var(--hero) 100%
+  );
+  background-size: 200% 200%;
+  animation: cta-glow 10s ease-in-out infinite;
+}
+
+.faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .flow-line,
+  .flow-step {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .animate-timeline-grow,
+  .cta-glow,
   .animate-fade-up,
-  .animate-connector-draw {
+  .animate-connector-draw,
+  .animate-header-drop,
+  .animate-laptop-rise,
+  .animate-card-in,
+  .animate-float,
+  .animate-progress-fill,
+  .signup-dialog[open] {
     animation: none;
   }
 }

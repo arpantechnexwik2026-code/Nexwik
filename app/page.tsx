@@ -1,25 +1,31 @@
-import { EmailStepCard } from '@/components/email-step-card'
-import { OnboardingShell } from '@/components/onboarding-shell'
+import { CtaSection } from '@/components/landing/cta-section'
+import { FaqSection } from '@/components/landing/faq-section'
+import { FeaturesSection } from '@/components/landing/features-section'
+import { HowItWorksSection } from '@/components/landing/how-it-works-section'
+import { LandingHero } from '@/components/landing/landing-hero'
+import { OnboardingSection } from '@/components/landing/onboarding-section'
+import { PayoutModesSection } from '@/components/landing/payout-modes-section'
+import { SecuritySection } from '@/components/landing/security-section'
+import { SiteFooter } from '@/components/landing/site-footer'
+import { SiteHeader } from '@/components/landing/site-header'
+import { UseCasesSection } from '@/components/landing/use-cases-section'
 
-type HomePageProps = {
-  searchParams: Promise<{ verification?: string }>
-}
-
-export default async function Page({ searchParams }: HomePageProps) {
-  const { verification } = await searchParams
-
+export default function HomePage() {
   return (
-    <OnboardingShell currentStep={1}>
-      {verification === 'invalid' && (
-        <p
-          role="alert"
-          className="rounded-2xl border border-destructive/30 bg-card px-6 py-4 text-sm text-destructive shadow-sm"
-        >
-          This verification link is invalid or has expired. Start again with your email, or continue
-          with your Application ID.
-        </p>
-      )}
-      <EmailStepCard />
-    </OnboardingShell>
+    <div className="min-h-screen bg-hero">
+      <SiteHeader />
+      <main>
+        <LandingHero />
+        <FeaturesSection />
+        <HowItWorksSection />
+        <OnboardingSection />
+        <UseCasesSection />
+        <PayoutModesSection />
+        <SecuritySection />
+        <FaqSection />
+        <CtaSection />
+      </main>
+      <SiteFooter />
+    </div>
   )
 }

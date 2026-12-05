@@ -4,6 +4,7 @@ import { Plus } from 'lucide-react'
 import { useActionState } from 'react'
 import { continueApplication } from '@/app/actions/application'
 import { FormMessage } from '@/components/form-message'
+import { PendingFormOverlay } from '@/components/loading-overlay'
 import { LabeledInput } from '@/components/labeled-input'
 import { Button } from '@/components/ui/button'
 import { initialApplicationFormState } from '@/lib/application-state'
@@ -16,6 +17,7 @@ export function ContinueApplicationForm() {
 
   return (
     <form action={formAction} className="flex flex-col gap-4">
+      <PendingFormOverlay />
       <LabeledInput
         id="continue-application-id"
         name="applicationId"

@@ -6,9 +6,9 @@ import './globals.css'
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' })
 
 export const metadata: Metadata = {
-  title: 'Trexo Edge | Open your bank account',
+  title: 'TrexoEdge | Payouts, without the chaos',
   description:
-    'Start or continue your Trexo Edge account application online. Enter your email or Application ID to begin.',
+    'Instant payouts, bank-grade security, and seamless integration for your business. Open your Trexo Edge account online.',
   icons: {
     icon: [{ url: '/images/nexwik-logo.jpeg', type: 'image/jpeg' }],
     apple: '/images/nexwik-logo.jpeg',

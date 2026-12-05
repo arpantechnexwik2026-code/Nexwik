@@ -3,6 +3,7 @@
 import { useActionState } from 'react'
 import { resendVerification } from '@/app/actions/application'
 import { FormMessage } from '@/components/form-message'
+import { PendingFormOverlay } from '@/components/loading-overlay'
 import { Button } from '@/components/ui/button'
 import { initialApplicationFormState } from '@/lib/application-state'
 
@@ -33,6 +34,7 @@ export function VerifyEmailCard({ applicationId, maskedEmail }: VerifyEmailCardP
       </p>
 
       <form action={formAction} className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <PendingFormOverlay />
         <input type="hidden" name="applicationId" value={applicationId} />
         <FormMessage state={state} />
         <Button type="submit" variant="outline" disabled={isPending} className="h-11 px-6 sm:ml-auto">

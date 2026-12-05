@@ -3,6 +3,7 @@
 import { useActionState, useState } from 'react'
 import { saveAccountPreference } from '@/app/actions/application'
 import { FormMessage } from '@/components/form-message'
+import { PendingFormOverlay } from '@/components/loading-overlay'
 import { Button } from '@/components/ui/button'
 import {
   ACCOUNT_TYPES,
@@ -65,6 +66,7 @@ export function AccountPreferenceCard({
       </div>
 
       <form action={formAction} className="flex flex-col gap-8">
+        <PendingFormOverlay />
         <input type="hidden" name="applicationId" value={applicationId} />
 
         <fieldset className="flex flex-col gap-4">

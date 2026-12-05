@@ -4,6 +4,7 @@ import { Mail } from 'lucide-react'
 import { useActionState } from 'react'
 import { startApplication } from '@/app/actions/application'
 import { FormMessage } from '@/components/form-message'
+import { PendingFormOverlay } from '@/components/loading-overlay'
 import { LabeledInput } from '@/components/labeled-input'
 import { Button } from '@/components/ui/button'
 import { initialApplicationFormState } from '@/lib/application-state'
@@ -16,6 +17,7 @@ export function StartApplicationForm() {
 
   return (
     <form action={formAction} className="flex flex-col gap-4">
+      <PendingFormOverlay />
       <LabeledInput
         id="start-email"
         name="email"
