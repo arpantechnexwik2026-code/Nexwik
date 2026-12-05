@@ -12,6 +12,9 @@ const ONBOARDING_STEPS = [
   'Document For KYC Verification',
 ]
 
+// Matches the `lg:h-16` height of each step row.
+const STEP_HEIGHT_PX = 64
+
 type OnboardingStepsProps = {
   currentStep: number
 }
@@ -24,7 +27,8 @@ export function OnboardingSteps({ currentStep }: OnboardingStepsProps) {
           aria-hidden="true"
           viewBox="0 0 56 100"
           fill="none"
-          className="pointer-events-none absolute -top-6 left-0 hidden h-25 w-14 overflow-visible lg:block"
+          style={{ top: `${(currentStep - 1) * STEP_HEIGHT_PX - 24}px` }}
+          className="pointer-events-none absolute left-0 hidden h-25 w-14 overflow-visible lg:block"
         >
           <path
             pathLength={1}
@@ -38,7 +42,8 @@ export function OnboardingSteps({ currentStep }: OnboardingStepsProps) {
           const stepNumber = index + 1
           const isCurrent = stepNumber === currentStep
           const isCompleted = stepNumber < currentStep
-          const hasLineToNext = index > 0 && index < ONBOARDING_STEPS.length - 1
+          const isCoveredByIndicator = stepNumber === currentStep || stepNumber === currentStep - 1
+          const hasLineToNext = index < ONBOARDING_STEPS.length - 1 && !isCoveredByIndicator
 
           return (
             <li
