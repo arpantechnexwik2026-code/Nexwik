@@ -10,6 +10,13 @@ const ONBOARDING_STEPS = [
   'Security & Compliance',
   'Business Details',
   'Document For KYC Verification',
+  'Upload Cancelled Cheque',
+  'Upload Agreement',
+  'BR',
+  'Declaration',
+  'Agreement',
+  'Review',
+  'Final Submit',
 ]
 
 type OnboardingStepsProps = {

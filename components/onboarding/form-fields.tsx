@@ -219,6 +219,7 @@ type DocumentUploadFieldProps = {
   documentKey: UploadDocumentKey
   name: string
   label: string
+  uploadLabel?: string
   value: string
   initialPreviewUrl?: string
   error?: string
@@ -230,6 +231,7 @@ export function DocumentUploadField({
   documentKey,
   name,
   label,
+  uploadLabel = 'Choose File',
   value,
   initialPreviewUrl,
   error,
@@ -299,7 +301,7 @@ export function DocumentUploadField({
           htmlFor={inputId}
           className="cursor-pointer rounded-lg border border-brand px-4 py-2 text-sm font-medium text-brand transition-colors hover:bg-brand/10 peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-disabled:cursor-not-allowed peer-disabled:opacity-50"
         >
-          {isUploading ? 'Uploading...' : value ? 'Replace File' : 'Choose File'}
+          {isUploading ? 'Uploading...' : value ? 'Replace File' : uploadLabel}
         </label>
         {value && previewUrl && (
           <a

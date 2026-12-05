@@ -46,8 +46,8 @@ export function SiteFooter() {
             <ul className="flex flex-col gap-3 text-sm text-hero-foreground/75">
               <li className="flex items-center gap-3">
                 <Mail aria-hidden="true" className="size-4 text-hero-accent" />
-                <a href="mailto:support@trexoedge.com" className="hover:text-hero-accent">
-                  support@trexoedge.com
+                <a href="mailto:support@Nexwik.com" className="hover:text-hero-accent">
+                  support@Nexwik.com
                 </a>
               </li>
               <li className="flex items-center gap-3">
@@ -83,7 +83,7 @@ export function SiteFooter() {
         </div>
 
         <div className="flex flex-col gap-4 border-t border-hero-foreground/10 pt-8 text-sm text-hero-foreground/55 md:flex-row md:items-center md:justify-between">
-          <p>&copy; {new Date().getFullYear()} Trexo Edge. All rights reserved.</p>
+          <p>&copy; {new Date().getFullYear()} Nexwik. All rights reserved.</p>
           <p>Banking services are provided by our partner banks.</p>
         </div>
       </div>

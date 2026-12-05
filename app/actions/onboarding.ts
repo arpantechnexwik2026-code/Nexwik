@@ -8,6 +8,8 @@ import { createAuthenticatedDocumentPreviewUrl } from '@/lib/cloudinary-document
 import { getApplicationsCollection } from '@/lib/db'
 import {
   type BasicInformation,
+  type AgreementDocument,
+  type CancelledChequeDocument,
   type BusinessDetails,
   type CompanyInformation,
   type DirectorInformation,
@@ -17,6 +19,8 @@ import {
   UPLOAD_DOCUMENT_LABELS,
   isUploadDocumentKey,
   readBasicInformation,
+  readAgreementDocument,
+  readCancelledChequeDocument,
   readBusinessDetails,
   readCompanyInformation,
   readDirectorInformation,
@@ -24,6 +28,8 @@ import {
   readSecurityCompliance,
   readText,
   validateBasicInformation,
+  validateAgreementDocument,
+  validateCancelledChequeDocument,
   validateBusinessDetails,
   validateCompanyInformation,
   validateDirectorInformation,
@@ -38,6 +44,7 @@ const NOT_FOUND_MESSAGE = 'Your application could not be found.'
 const INCOMPLETE_MESSAGE = 'Complete every required field before continuing.'
 const STEP_UNAVAILABLE_MESSAGE = 'This step is no longer available. Refresh the page to continue.'
 const UPLOAD_FAILED_MESSAGE = 'We could not upload that file. Please try again.'
+const WORKFLOW_STEPS = new Set([11, 12, 13, 14, 15])
 
 type StepField =
   | 'basic_information'
@@ -46,6 +53,8 @@ type StepField =
   | 'security_compliance'
   | 'business_details'
   | 'kyc_documents'
+  | 'cancelled_cheque_document'
+  | 'agreement_document'
 
 type StepDefinition<T extends object> = {
   field: StepField
@@ -98,6 +107,20 @@ const KYC_DOCUMENTS_STEP: StepDefinition<KycDocuments> = {
   fromStep: 8,
   read: readKycDocuments,
   validate: validateKycDocuments,
+}
+
+const CANCELLED_CHEQUE_STEP: StepDefinition<CancelledChequeDocument> = {
+  field: 'cancelled_cheque_document',
+  fromStep: 9,
+  read: readCancelledChequeDocument,
+  validate: validateCancelledChequeDocument,
+}
+
+const AGREEMENT_STEP: StepDefinition<AgreementDocument> = {
+  field: 'agreement_document',
+  fromStep: 10,
+  read: readAgreementDocument,
+  validate: validateAgreementDocument,
 }
 
 function error(message: string): ApplicationFormState {
@@ -249,6 +272,56 @@ export async function saveKycDocuments(
   return submitStep(formData, KYC_DOCUMENTS_STEP)
 }
 
+export async function saveCancelledCheque(
+  _previousState: ApplicationFormState,
+  formData: FormData,
+): Promise<ApplicationFormState> {
+  return submitStep(formData, CANCELLED_CHEQUE_STEP)
+}
+
+export async function saveAgreement(
+  _previousState: ApplicationFormState,
+  formData: FormData,
+): Promise<ApplicationFormState> {
+  return submitStep(formData, AGREEMENT_STEP)
+}
+
+export async function advanceSubmissionWorkflow(
+  _previousState: ApplicationFormState,
+  formData: FormData,
+): Promise<ApplicationFormState> {
+  const applicationId = readApplicationId(formData)
+  const workflowStep = Number(readText(formData, 'workflowStep'))
+
+  if (!applicationId) {
+    return error(NOT_FOUND_MESSAGE)
+  }
+
+  if (!WORKFLOW_STEPS.has(workflowStep)) {
+    return error(STEP_UNAVAILABLE_MESSAGE)
+  }
+
+  try {
+    const result = await (await getApplicationsCollection()).updateOne(
+      {
+        application_id: applicationId,
+        email_verified_at: { $ne: null },
+        current_step: workflowStep,
+      },
+      { $set: { current_step: workflowStep + 1 } },
+    )
+
+    if (result.matchedCount === 0) {
+      return error(STEP_UNAVAILABLE_MESSAGE)
+    }
+  } catch (caughtError) {
+    console.error('Failed to advance submission workflow', caughtError)
+    return error(GENERIC_ERROR_MESSAGE)
+  }
+
+  redirect(`/application/${applicationId}`)
+}
+
 export async function returnToAccountPreference(formData: FormData): Promise<void> {
   const applicationId = readApplicationId(formData)
 
@@ -333,12 +406,20 @@ export async function uploadOnboardingDocument(formData: FormData): Promise<Docu
       resource_type: asset.resource_type,
       format: asset.format,
     })
-    const documentPath =
-      documentKey === 'declaration'
-        ? 'company_information.declarationPathname'
+    const documentPath = documentKey === 'declaration'
+      ? 'company_information.declarationPathname'
+      : documentKey === 'cancelledCheque'
+        ? 'cancelled_cheque_document.cancelledCheque'
+        : documentKey === 'agreement'
+          ? 'agreement_document.agreement'
         : `kyc_documents.${documentKey}`
-    const uploadStep =
-      documentKey === 'declaration' ? COMPANY_INFORMATION_STEP.fromStep : KYC_DOCUMENTS_STEP.fromStep
+    const uploadStep = documentKey === 'declaration'
+      ? COMPANY_INFORMATION_STEP.fromStep
+      : documentKey === 'cancelledCheque'
+        ? CANCELLED_CHEQUE_STEP.fromStep
+        : documentKey === 'agreement'
+          ? AGREEMENT_STEP.fromStep
+        : KYC_DOCUMENTS_STEP.fromStep
     const saved = await (
       await getApplicationsCollection()
     ).updateOne(

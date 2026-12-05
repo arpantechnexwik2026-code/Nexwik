@@ -3,9 +3,9 @@ import { EmailStepCard } from '@/components/email-step-card'
 import { OnboardingShell } from '@/components/onboarding-shell'
 
 export const metadata: Metadata = {
-  title: 'Sign up as a Customer | Trexo Edge',
+  title: 'Sign up as a Customer | Nexwik',
   description:
-    'Start or continue your Trexo Edge account application online. Enter your email or Application ID to begin.',
+    'Start or continue your Nexwik account application online. Enter your email or Application ID to begin.',
 }
 
 type SignupPageProps = {

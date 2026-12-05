@@ -46,7 +46,7 @@ function buildVerificationEmailHtml(applicationId: string, verificationUrl: stri
           <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:520px;background:#ffffff;border-radius:16px;padding:32px;">
             <tr>
               <td>
-                <p style="margin:0 0 8px;font-size:14px;color:#6b7280;">Trexo Edge</p>
+                <p style="margin:0 0 8px;font-size:14px;color:#6b7280;">Nexwik</p>
                 <h1 style="margin:0 0 16px;font-size:22px;color:#1f2937;">Verify your email address</h1>
                 <p style="margin:0 0 16px;font-size:15px;line-height:1.6;">
                   Welcome to Trexo Edge. Your Application ID is <strong>${safeId}</strong>.

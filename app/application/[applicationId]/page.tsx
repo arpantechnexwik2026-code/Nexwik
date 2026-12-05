@@ -11,6 +11,8 @@ import {
   KYC_DOCUMENT_KEYS,
   isOwnedDocumentPathname,
   type KycDocuments,
+  type AgreementDocument,
+  type CancelledChequeDocument,
   type UploadDocumentKey,
 } from '@/lib/onboarding'
 
@@ -41,6 +43,8 @@ export default async function ApplicationPage({ params }: ApplicationPageProps) 
         current_step: 1,
         company_information: 1,
         kyc_documents: 1,
+        cancelled_cheque_document: 1,
+        agreement_document: 1,
         uploaded_documents: 1,
       },
     },
@@ -56,6 +60,8 @@ export default async function ApplicationPage({ params }: ApplicationPageProps) 
     | { declarationPathname?: unknown }
     | undefined
   const storedKycDocuments = application.kyc_documents as Partial<KycDocuments> | undefined
+  const storedCancelledCheque = application.cancelled_cheque_document as Partial<CancelledChequeDocument> | undefined
+  const storedAgreement = application.agreement_document as Partial<AgreementDocument> | undefined
   const uploadedDocuments = application.uploaded_documents as
     | Partial<Record<UploadDocumentKey, unknown>>
     | undefined
@@ -65,6 +71,8 @@ export default async function ApplicationPage({ params }: ApplicationPageProps) 
       ? companyInformation.declarationPathname
       : ''
   const initialKycDocuments = { ...EMPTY_KYC_DOCUMENTS }
+  const initialCancelledCheque: CancelledChequeDocument = { cancelledCheque: '' }
+  const initialAgreement: AgreementDocument = { agreement: '' }
   const initialDocumentPreviewUrls: Partial<Record<UploadDocumentKey, string>> = {}
 
   for (const key of KYC_DOCUMENT_KEYS) {
@@ -77,6 +85,24 @@ export default async function ApplicationPage({ params }: ApplicationPageProps) 
       if (isCloudinaryDocumentMetadata(metadata)) {
         initialDocumentPreviewUrls[key] = createAuthenticatedDocumentPreviewUrl(pathname, metadata)
       }
+    }
+  }
+
+  const cancelledChequePathname = storedCancelledCheque?.cancelledCheque
+  if (typeof cancelledChequePathname === 'string' && isOwnedDocumentPathname(cancelledChequePathname, application.application_id)) {
+    initialCancelledCheque.cancelledCheque = cancelledChequePathname
+    const metadata = uploadedDocuments?.cancelledCheque
+    if (isCloudinaryDocumentMetadata(metadata)) {
+      initialDocumentPreviewUrls.cancelledCheque = createAuthenticatedDocumentPreviewUrl(cancelledChequePathname, metadata)
+    }
+  }
+
+  const agreementPathname = storedAgreement?.agreement
+  if (typeof agreementPathname === 'string' && isOwnedDocumentPathname(agreementPathname, application.application_id)) {
+    initialAgreement.agreement = agreementPathname
+    const metadata = uploadedDocuments?.agreement
+    if (isCloudinaryDocumentMetadata(metadata)) {
+      initialDocumentPreviewUrls.agreement = createAuthenticatedDocumentPreviewUrl(agreementPathname, metadata)
     }
   }
 
@@ -113,6 +139,8 @@ export default async function ApplicationPage({ params }: ApplicationPageProps) 
           currentStep={currentStep}
           initialDeclarationPathname={initialDeclarationPathname}
           initialKycDocuments={initialKycDocuments}
+          initialCancelledCheque={initialCancelledCheque}
+          initialAgreement={initialAgreement}
           initialDocumentPreviewUrls={initialDocumentPreviewUrls}
         />
       )}

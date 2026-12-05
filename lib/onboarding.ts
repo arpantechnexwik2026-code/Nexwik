@@ -48,6 +48,8 @@ export const UPLOAD_DOCUMENT_LABELS = {
   registeredAddressProof: 'Registered office address proof',
   directorIdProof: 'Director identity proof',
   bankProof: 'Cancelled cheque or bank statement',
+  cancelledCheque: 'Cancelled cheque',
+  agreement: 'Signed agreement',
 } as const
 export type UploadDocumentKey = keyof typeof UPLOAD_DOCUMENT_LABELS
 
@@ -59,6 +61,9 @@ export const KYC_DOCUMENT_KEYS = [
   'bankProof',
 ] as const satisfies readonly UploadDocumentKey[]
 export type KycDocumentKey = (typeof KYC_DOCUMENT_KEYS)[number]
+
+export const AGREEMENT_DOCUMENT_KEYS = ['cancelledCheque', 'agreement'] as const satisfies readonly UploadDocumentKey[]
+export type AgreementDocumentKey = (typeof AGREEMENT_DOCUMENT_KEYS)[number]
 
 export const MAX_UPLOAD_BYTES = 4 * 1024 * 1024
 export const UPLOAD_MIME_TYPES = ['application/pdf', 'image/jpeg', 'image/png'] as const
@@ -119,6 +124,9 @@ export type BusinessDetails = {
 }
 
 export type KycDocuments = Record<KycDocumentKey, string>
+export type AgreementDocuments = Record<AgreementDocumentKey, string>
+export type CancelledChequeDocument = Pick<AgreementDocuments, 'cancelledCheque'>
+export type AgreementDocument = Pick<AgreementDocuments, 'agreement'>
 
 export const EMPTY_BASIC_INFORMATION: BasicInformation = {
   fullName: '',
@@ -176,6 +184,11 @@ export const EMPTY_KYC_DOCUMENTS: KycDocuments = {
   registeredAddressProof: '',
   directorIdProof: '',
   bankProof: '',
+}
+
+export const EMPTY_AGREEMENT_DOCUMENTS: AgreementDocuments = {
+  cancelledCheque: '',
+  agreement: '',
 }
 
 const PHONE_PATTERN = /^[6-9]\d{9}$/
@@ -353,6 +366,32 @@ export function validateKycDocuments(values: KycDocuments): FieldErrors<KycDocum
   return errors
 }
 
+export function validateAgreementDocuments(values: AgreementDocuments): FieldErrors<AgreementDocuments> {
+  const errors: FieldErrors<AgreementDocuments> = {}
+
+  for (const key of AGREEMENT_DOCUMENT_KEYS) {
+    if (!values[key]) {
+      errors[key] = `Upload your ${UPLOAD_DOCUMENT_LABELS[key].toLowerCase()}.`
+    }
+  }
+
+  return errors
+}
+
+export function validateCancelledChequeDocument(
+  values: CancelledChequeDocument,
+): FieldErrors<CancelledChequeDocument> {
+  return values.cancelledCheque
+    ? {}
+    : { cancelledCheque: `Upload your ${UPLOAD_DOCUMENT_LABELS.cancelledCheque.toLowerCase()}.` }
+}
+
+export function validateAgreementDocument(values: AgreementDocument): FieldErrors<AgreementDocument> {
+  return values.agreement
+    ? {}
+    : { agreement: `Upload your ${UPLOAD_DOCUMENT_LABELS.agreement.toLowerCase()}.` }
+}
+
 export function validateUploadFile(file: { size: number; type: string }) {
   if (!(UPLOAD_MIME_TYPES as readonly string[]).includes(file.type)) {
     return 'Upload a PDF, JPG, or PNG file.'
@@ -468,4 +507,21 @@ export function readKycDocuments(formData: FormData, applicationId: string): Kyc
   return Object.fromEntries(
     KYC_DOCUMENT_KEYS.map((key) => [key, readOwnedPathname(formData, `${key}Pathname`, applicationId)]),
   ) as KycDocuments
+}
+
+export function readAgreementDocuments(formData: FormData, applicationId: string): AgreementDocuments {
+  return Object.fromEntries(
+    AGREEMENT_DOCUMENT_KEYS.map((key) => [key, readOwnedPathname(formData, `${key}Pathname`, applicationId)]),
+  ) as AgreementDocuments
+}
+
+export function readCancelledChequeDocument(
+  formData: FormData,
+  applicationId: string,
+): CancelledChequeDocument {
+  return { cancelledCheque: readOwnedPathname(formData, 'cancelledChequePathname', applicationId) }
+}
+
+export function readAgreementDocument(formData: FormData, applicationId: string): AgreementDocument {
+  return { agreement: readOwnedPathname(formData, 'agreementPathname', applicationId) }
 }
