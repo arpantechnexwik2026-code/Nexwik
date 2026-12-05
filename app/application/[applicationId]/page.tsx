@@ -4,7 +4,15 @@ import { ApplicationStepContent } from '@/components/application-step-content'
 import { OnboardingShell } from '@/components/onboarding-shell'
 import { VerifyEmailCard } from '@/components/verify-email-card'
 import { maskEmail } from '@/lib/application-state'
+import { createAuthenticatedDocumentPreviewUrl, isCloudinaryDocumentMetadata } from '@/lib/cloudinary-documents'
 import { getApplicationsCollection } from '@/lib/db'
+import {
+  EMPTY_KYC_DOCUMENTS,
+  KYC_DOCUMENT_KEYS,
+  isOwnedDocumentPathname,
+  type KycDocuments,
+  type UploadDocumentKey,
+} from '@/lib/onboarding'
 
 const APPLICATION_ID_PATTERN = /^TXR\d{11}$/
 const ACCOUNT_PREFERENCE_STEP = 2
@@ -31,6 +39,9 @@ export default async function ApplicationPage({ params }: ApplicationPageProps) 
         account_types: 1,
         purpose: 1,
         current_step: 1,
+        company_information: 1,
+        kyc_documents: 1,
+        uploaded_documents: 1,
       },
     },
   )
@@ -41,6 +52,43 @@ export default async function ApplicationPage({ params }: ApplicationPageProps) 
 
   const isVerified = application.email_verified_at !== null
   const currentStep = isVerified ? Math.max(application.current_step ?? 1, ACCOUNT_PREFERENCE_STEP) : 1
+  const companyInformation = application.company_information as
+    | { declarationPathname?: unknown }
+    | undefined
+  const storedKycDocuments = application.kyc_documents as Partial<KycDocuments> | undefined
+  const uploadedDocuments = application.uploaded_documents as
+    | Partial<Record<UploadDocumentKey, unknown>>
+    | undefined
+  const initialDeclarationPathname =
+    typeof companyInformation?.declarationPathname === 'string' &&
+    isOwnedDocumentPathname(companyInformation.declarationPathname, application.application_id)
+      ? companyInformation.declarationPathname
+      : ''
+  const initialKycDocuments = { ...EMPTY_KYC_DOCUMENTS }
+  const initialDocumentPreviewUrls: Partial<Record<UploadDocumentKey, string>> = {}
+
+  for (const key of KYC_DOCUMENT_KEYS) {
+    const pathname = storedKycDocuments?.[key]
+
+    if (typeof pathname === 'string' && isOwnedDocumentPathname(pathname, application.application_id)) {
+      initialKycDocuments[key] = pathname
+      const metadata = uploadedDocuments?.[key]
+
+      if (isCloudinaryDocumentMetadata(metadata)) {
+        initialDocumentPreviewUrls[key] = createAuthenticatedDocumentPreviewUrl(pathname, metadata)
+      }
+    }
+  }
+
+  if (
+    initialDeclarationPathname &&
+    isCloudinaryDocumentMetadata(uploadedDocuments?.declaration)
+  ) {
+    initialDocumentPreviewUrls.declaration = createAuthenticatedDocumentPreviewUrl(
+      initialDeclarationPathname,
+      uploadedDocuments.declaration,
+    )
+  }
 
   return (
     <OnboardingShell currentStep={currentStep} applicationId={application.application_id}>
@@ -60,7 +108,13 @@ export default async function ApplicationPage({ params }: ApplicationPageProps) 
       )}
 
       {isVerified && currentStep > ACCOUNT_PREFERENCE_STEP && (
-        <ApplicationStepContent applicationId={application.application_id} currentStep={currentStep} />
+        <ApplicationStepContent
+          applicationId={application.application_id}
+          currentStep={currentStep}
+          initialDeclarationPathname={initialDeclarationPathname}
+          initialKycDocuments={initialKycDocuments}
+          initialDocumentPreviewUrls={initialDocumentPreviewUrls}
+        />
       )}
     </OnboardingShell>
   )

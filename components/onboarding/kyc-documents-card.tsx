@@ -7,24 +7,26 @@ import { StepCard } from '@/components/onboarding/step-card'
 import { useStepForm } from '@/components/onboarding/use-step-form'
 import { initialApplicationFormState } from '@/lib/application-state'
 import {
-  EMPTY_KYC_DOCUMENTS,
   KYC_DOCUMENT_KEYS,
   type KycDocuments,
+  type UploadDocumentKey,
   UPLOAD_DOCUMENT_LABELS,
   validateKycDocuments,
 } from '@/lib/onboarding'
 
 type KycDocumentsCardProps = {
   applicationId: string
+  initialValues: KycDocuments
+  initialPreviewUrls: Partial<Record<UploadDocumentKey, string>>
 }
 
-export function KycDocumentsCard({ applicationId }: KycDocumentsCardProps) {
+export function KycDocumentsCard({ applicationId, initialValues, initialPreviewUrls }: KycDocumentsCardProps) {
   const [state, formAction, isPending] = useActionState(
     saveKycDocuments,
     initialApplicationFormState,
   )
   const { values, setField, touchField, errorFor, isValid } = useStepForm<KycDocuments>(
-    EMPTY_KYC_DOCUMENTS,
+    initialValues,
     validateKycDocuments,
   )
 
@@ -48,6 +50,7 @@ export function KycDocumentsCard({ applicationId }: KycDocumentsCardProps) {
               name={`${key}Pathname`}
               label={UPLOAD_DOCUMENT_LABELS[key]}
               value={values[key]}
+              initialPreviewUrl={initialPreviewUrls[key]}
               error={errorFor(key)}
               onUploaded={(pathname) => {
                 setField(key, pathname)

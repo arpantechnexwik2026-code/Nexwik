@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto'
 import { v2 as cloudinary } from 'cloudinary'
 import { redirect } from 'next/navigation'
 import { type ApplicationFormState } from '@/lib/application-state'
+import { createAuthenticatedDocumentPreviewUrl } from '@/lib/cloudinary-documents'
 import { getApplicationsCollection } from '@/lib/db'
 import {
   type BasicInformation,
@@ -54,7 +55,7 @@ type StepDefinition<T extends object> = {
 }
 
 export type DocumentUploadState =
-  | { status: 'success'; pathname: string; fileName: string }
+  | { status: 'success'; pathname: string; fileName: string; previewUrl: string }
   | { status: 'error'; message: string }
 
 const BASIC_INFORMATION_STEP: StepDefinition<BasicInformation> = {
@@ -124,7 +125,7 @@ async function uploadToCloudinary(file: File, applicationId: string, documentKey
   const fileBuffer = Buffer.from(await file.arrayBuffer())
   const publicId = `${documentKey}-${randomUUID()}-${sanitizeFileName(file.name)}`
 
-  return new Promise<{ public_id: string }>((resolve, reject) => {
+  return new Promise<{ public_id: string; resource_type: string; format: string }>((resolve, reject) => {
     const uploadStream = cloudinary.uploader.upload_stream(
       {
         folder: `onboarding/${applicationId}`,
@@ -144,7 +145,11 @@ async function uploadToCloudinary(file: File, applicationId: string, documentKey
           return
         }
 
-        resolve({ public_id: result.public_id })
+        resolve({
+          public_id: result.public_id,
+          resource_type: result.resource_type,
+          format: result.format,
+        })
       },
     )
 
@@ -324,8 +329,40 @@ export async function uploadOnboardingDocument(formData: FormData): Promise<Docu
     }
 
     const asset = await uploadToCloudinary(file, applicationId, documentKey)
+    const previewUrl = createAuthenticatedDocumentPreviewUrl(asset.public_id, {
+      resource_type: asset.resource_type,
+      format: asset.format,
+    })
+    const documentPath =
+      documentKey === 'declaration'
+        ? 'company_information.declarationPathname'
+        : `kyc_documents.${documentKey}`
+    const uploadStep =
+      documentKey === 'declaration' ? COMPANY_INFORMATION_STEP.fromStep : KYC_DOCUMENTS_STEP.fromStep
+    const saved = await (
+      await getApplicationsCollection()
+    ).updateOne(
+      {
+        application_id: applicationId,
+        email_verified_at: { $ne: null },
+        current_step: uploadStep,
+      },
+      {
+        $set: {
+          [documentPath]: asset.public_id,
+          [`uploaded_documents.${documentKey}`]: {
+            resource_type: asset.resource_type,
+            format: asset.format,
+          },
+        },
+      },
+    )
 
-    return { status: 'success', pathname: asset.public_id, fileName: file.name }
+    if (saved.matchedCount === 0) {
+      return uploadFailure(STEP_UNAVAILABLE_MESSAGE)
+    }
+
+    return { status: 'success', pathname: asset.public_id, fileName: file.name, previewUrl }
   } catch (caughtError) {
     console.error(`Failed to upload ${UPLOAD_DOCUMENT_LABELS[documentKey]}`, caughtError)
     return uploadFailure(UPLOAD_FAILED_MESSAGE)

@@ -1,6 +1,6 @@
 'use client'
 
-import { ChevronDown } from 'lucide-react'
+import { ChevronDown, Eye } from 'lucide-react'
 import { useId, useState, type ChangeEvent, type ComponentProps, type ReactNode } from 'react'
 import { uploadOnboardingDocument } from '@/app/actions/onboarding'
 import {
@@ -220,6 +220,7 @@ type DocumentUploadFieldProps = {
   name: string
   label: string
   value: string
+  initialPreviewUrl?: string
   error?: string
   onUploaded: (pathname: string) => void
 }
@@ -230,11 +231,13 @@ export function DocumentUploadField({
   name,
   label,
   value,
+  initialPreviewUrl,
   error,
   onUploaded,
 }: DocumentUploadFieldProps) {
   const inputId = useId()
   const [fileName, setFileName] = useState('')
+  const [previewUrl, setPreviewUrl] = useState(initialPreviewUrl ?? '')
   const [uploadMessage, setUploadMessage] = useState('')
   const [isUploading, setIsUploading] = useState(false)
 
@@ -273,6 +276,7 @@ export function DocumentUploadField({
     }
 
     setFileName(result.fileName)
+    setPreviewUrl(result.previewUrl)
     onUploaded(result.pathname)
   }
 
@@ -297,6 +301,18 @@ export function DocumentUploadField({
         >
           {isUploading ? 'Uploading...' : value ? 'Replace File' : 'Choose File'}
         </label>
+        {value && previewUrl && (
+          <a
+            href={previewUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`View ${label}`}
+            title="View file"
+            className="inline-flex size-10 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:border-brand hover:text-brand focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          >
+            <Eye aria-hidden="true" className="size-4" />
+          </a>
+        )}
         <span className="min-w-0 truncate text-sm text-muted-foreground">
           {fileName || (value ? 'File uploaded' : 'No file selected')}
         </span>

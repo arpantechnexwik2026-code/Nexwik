@@ -21,15 +21,21 @@ import {
 
 type CompanyInformationCardProps = {
   applicationId: string
+  initialDeclarationPathname: string
+  initialDeclarationPreviewUrl?: string
 }
 
-export function CompanyInformationCard({ applicationId }: CompanyInformationCardProps) {
+export function CompanyInformationCard({
+  applicationId,
+  initialDeclarationPathname,
+  initialDeclarationPreviewUrl,
+}: CompanyInformationCardProps) {
   const [state, formAction, isPending] = useActionState(
     saveCompanyInformation,
     initialApplicationFormState,
   )
   const { values, setField, touchField, errorFor, isValid } = useStepForm(
-    EMPTY_COMPANY_INFORMATION,
+    { ...EMPTY_COMPANY_INFORMATION, declarationPathname: initialDeclarationPathname },
     validateCompanyInformation,
   )
 
@@ -163,6 +169,7 @@ export function CompanyInformationCard({ applicationId }: CompanyInformationCard
               name="declarationPathname"
               label="Upload Declaration (If No GSTIN)"
               value={values.declarationPathname}
+              initialPreviewUrl={initialDeclarationPreviewUrl}
               error={errorFor('declarationPathname')}
               onUploaded={(pathname) => {
                 setField('declarationPathname', pathname)
