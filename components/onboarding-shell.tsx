@@ -24,7 +24,8 @@ export function OnboardingShell({ currentStep, applicationId, children }: Onboar
             className="h-auto w-full"
           />
         </div>
-        <OnboardingSteps currentStep={currentStep} />
+        {/* Keyed by step so the connector draw animation replays on every step page. */}
+        <OnboardingSteps key={currentStep} currentStep={currentStep} />
       </aside>
 
       <main className="flex min-w-0 flex-1 flex-col gap-6 p-4 md:p-8">

@@ -268,5 +268,5 @@ export async function saveAccountPreference(
     return error(GENERIC_ERROR_MESSAGE)
   }
 
-  return success('Account preferences saved. Basic Information is next.')
+  redirect(`/application/${applicationId}`)
 }
